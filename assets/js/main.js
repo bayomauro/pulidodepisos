@@ -2,8 +2,6 @@
   "use strict";
 
   var WA_NUMBER = "5491123950643";
-  var GA_ID = "G-QJQJM28Z6Q";
-  var CONSENT_KEY = "pulidos-consent";
 
   /* Año dinámico en el pie */
   document.querySelectorAll("[data-year]").forEach(function (el) {
@@ -49,95 +47,6 @@
     });
   }
 
-  /* ---------------------------------------------------------------------
-     Analítica con consentimiento (Google Analytics 4)
-     --------------------------------------------------------------------- */
-  var consent = null;
-  try {
-    consent = window.localStorage.getItem(CONSENT_KEY);
-  } catch (e) {
-    consent = null;
-  }
-
-  var analyticsLoaded = false;
-
-  function loadAnalytics() {
-    if (analyticsLoaded) return;
-    analyticsLoaded = true;
-    window.dataLayer = window.dataLayer || [];
-    window.gtag = function () {
-      window.dataLayer.push(arguments);
-    };
-    window.gtag("js", new Date());
-    window.gtag("config", GA_ID, { anonymize_ip: true });
-    var script = document.createElement("script");
-    script.async = true;
-    script.src =
-      "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(GA_ID);
-    document.head.appendChild(script);
-  }
-
-  function saveConsent(value) {
-    consent = value;
-    try {
-      window.localStorage.setItem(CONSENT_KEY, value);
-    } catch (e) {
-      /* sin almacenamiento: la elección vale para esta página */
-    }
-    if (value === "granted") {
-      loadAnalytics();
-    }
-  }
-
-  function showConsentBanner() {
-    if (document.querySelector(".consent")) return;
-
-    var banner = document.createElement("div");
-    banner.className = "consent";
-    banner.setAttribute("role", "region");
-    banner.setAttribute("aria-label", "Aviso de cookies");
-    banner.innerHTML =
-      '<p>Usamos Google Analytics solo si nos das permiso, para saber qué páginas y botones de contacto se usan. ' +
-      'Podés seguir navegando sin analítica. <a href="/privacidad/">Más información</a>.</p>' +
-      '<div class="consent__actions">' +
-      '<button type="button" class="btn btn--primary" data-consent="granted">Aceptar analítica</button>' +
-      '<button type="button" class="btn btn--ghost" data-consent="denied">Seguir sin analítica</button>' +
-      "</div>";
-
-    banner.addEventListener("click", function (event) {
-      var button = event.target.closest("[data-consent]");
-      if (!button) return;
-      saveConsent(button.getAttribute("data-consent"));
-      banner.remove();
-    });
-
-    document.body.appendChild(banner);
-  }
-
-  if (consent === "granted") {
-    loadAnalytics();
-  } else if (consent !== "denied") {
-    showConsentBanner();
-  }
-
-  /* Eventos de contacto (solo con analítica aceptada) */
-  document.addEventListener("click", function (event) {
-    if (consent !== "granted" || typeof window.gtag !== "function") return;
-    var link = event.target.closest("a");
-    if (!link || !link.href) return;
-    if (link.href.indexOf("wa.me/") !== -1) {
-      window.gtag("event", "whatsapp_click", {
-        link_url: link.href,
-        link_text: (link.textContent || "").trim().slice(0, 80),
-      });
-    } else if (link.href.indexOf("tel:") === 0) {
-      window.gtag("event", "phone_click", {
-        link_url: link.href,
-      });
-    }
-  });
-
-  /* ---------------------------------------------------------------------
      Galería: lightbox con <dialog>
      --------------------------------------------------------------------- */
   var lightbox = document.getElementById("lightbox");
