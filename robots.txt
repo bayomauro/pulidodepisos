@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://www.pulidoselrenuevo.com.ar/sitemap.xml
+Sitemap: https://pulidoselrenuevo.com.ar/sitemap.xml
